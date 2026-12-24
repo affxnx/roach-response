@@ -1,0 +1,10 @@
+{
+  "name": "roach-response",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first observation timer for a three-minute sound experiment.",
+  "scripts": {
+    "test": "node --test",
+    "standalone": "node tools/standalone.mjs"
+  }
+}

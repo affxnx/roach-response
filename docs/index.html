@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1717">
+  <meta name="description" content="Run a three-minute, phone-friendly observation test. Compare cockroach movement during tones and silence. Your results stay in your browser.">
+  <title>Roach Response · Movement test</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./protocol.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#test" aria-label="Roach Response home">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        Roach Response
+      </a>
+      <nav aria-label="Main">
+        <a href="#test" aria-current="page">Test</a>
+        <a href="#history">History</a>
+        <a href="#guide">Guide</a>
+      </nav>
+      <span id="mode" hidden></span>
+    </header>
+    <noscript>Open this page in a browser with JavaScript enabled to run the test.</noscript>
+    <main>
+      <section id="test" class="home">
+        <div class="art"><img src="./specimen.svg" alt="" width="540" height="480"></div>
+        <div class="intro">
+          <div class="version">Protocol v1</div>
+          <h1 tabindex="-1">Movement test</h1>
+          <p class="lead">Does a resting cockroach start walking more often during a sound than during silence?</p>
+          <ul class="specs" role="list">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-Clock"/></svg>3 minutes</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-QueueList"/></svg>12 rounds</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-SpeakerWave"/></svg>1,800 Hz</li>
+          </ul>
+          <p class="advice">Watch one resting roach. Keep the phone still and use its speaker at low volume. Disconnect headphones and Bluetooth.</p>
+          <div class="stack">
+            <button type="button" class="primary" id="start"><svg class="icon" aria-hidden="true"><use href="#icon-Play"/></svg><span>Start 3-minute test</span></button>
+            <button type="button" id="manual"><svg class="icon" aria-hidden="true"><use href="#icon-VideoCamera"/></svg>Score a muted video</button>
+          </div>
+          <p class="error" role="alert" id="start-error"></p>
+        </div>
+      </section>
+
+      <section id="session" class="narrow" hidden>
+        <div class="line">
+          <strong id="round"></strong>
+          <span id="left"></span>
+        </div>
+        <div id="track" aria-hidden="true"></div>
+        <div class="stage">
+          <div id="dial" aria-hidden="true"><span id="countdown"></span></div>
+          <div id="interval" hidden></div>
+          <div aria-live="polite" aria-atomic="true">
+            <h1 id="phase" tabindex="-1"></h1>
+            <p id="hint"></p>
+          </div>
+        </div>
+        <div id="answers" aria-label="Observation" role="group">
+          <button type="button" data-code="M"><svg class="icon" aria-hidden="true"><use href="#icon-ArrowTrendingUp"/></svg>Moved</button>
+          <button type="button" data-code="S"><svg class="icon" aria-hidden="true"><use href="#icon-Pause"/></svg>Still</button>
+          <button type="button" data-code="-"><svg class="icon" aria-hidden="true"><use href="#icon-Forward"/></svg>Skip</button>
+        </div>
+        <p id="status" class="small" role="status"></p>
+        <div class="controls">
+          <button type="button" class="plain" id="prev" hidden><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Previous round</button>
+          <button type="button" class="plain" id="end"><svg class="icon" aria-hidden="true"><use href="#icon-Stop"/></svg><span>Stop test</span></button>
+        </div>
+      </section>
+
+      <section id="results" class="narrow" hidden>
+        <a class="back" id="return" href="#test"><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Back to test</a>
+        <h1 id="outcome" tabindex="-1"></h1>
+        <p id="details" class="small"></p>
+        <div id="comparison"></div>
+        <p id="finding"></p>
+        <label for="notes">Notes <span>(optional)</span></label>
+        <textarea name="notes" id="notes" maxlength="500" rows="2" placeholder="Distance, volume or anything unusual…"></textarea>
+        <p id="storage" class="small" role="status"></p>
+        <div class="stack">
+          <button type="button" id="copy" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-ClipboardDocument"/></svg><span>Copy results</span></button>
+          <button type="button" id="share"><svg class="icon" aria-hidden="true"><use href="#icon-Share"/></svg>Share results</button>
+        </div>
+        <p id="copy-status" class="small" role="status"></p>
+        <textarea name="report" aria-label="Select and copy results" id="report" readonly rows="7" hidden></textarea>
+        <button type="button" class="plain" id="remove"><svg class="icon" aria-hidden="true"><use href="#icon-Trash"/></svg>Delete this session</button>
+        <div id="confirm" hidden>
+          <p>Remove this session and its notes from this browser?</p>
+          <div class="line">
+            <button type="button" id="keep">Keep session</button>
+            <button type="button" id="erase">Delete session</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="history" class="narrow" hidden>
+        <h1 tabindex="-1">History</h1>
+        <p class="lead">Open a session to review your observations or copy the results.</p>
+        <div id="entries"></div>
+        <button type="button" id="export" hidden>Download rounds as CSV</button>
+        <p id="export-note" class="small" hidden>One row per round, including protocol version. Your notes stay out of the CSV.</p>
+        <p class="small" id="history-note"></p>
+        <a class="back" href="#test"><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Back to test</a>
+      </section>
+
+      <section id="guide" class="narrow" hidden>
+        <h1 tabindex="-1">Field guide</h1>
+        <p class="lead">One phone, one observer and a clear view of a resting cockroach.</p>
+        <div class="steps">
+          <p><strong>Find · 3 seconds</strong>Choose one resting roach in its usual surroundings. Keep the lighting steady. Leave it where you found it.</p>
+          <p><strong>Watch · 3 seconds</strong>Look for the start of walking, even in silence. Keep your hands still until the buttons light up.</p>
+          <p><strong>Score · 9 seconds</strong>Tap Moved if it started walking or Still if it stayed put. Antenna motion alone counts as Still. Skip if it was already moving, left your view or you are unsure.</p>
+        </div>
+        <details><summary>Speaker and screen setup</summary>
+          <p>Rest your phone on a dry, stable surface. Disconnect headphones and Bluetooth. Keep the speaker at low volume and stop if uncomfortable. Play only the app. Keep the screen on for three minutes. Hiding the page ends the live test.</p>
+          <button type="button" id="probe">Check sample rate silently</button>
+          <p class="small" id="rate" role="status"></p>
+        </details>
+        <details><summary>Why use sound and silence?</summary>
+          <p>Each pair of rounds has one tone and one quiet window. Silence estimates how often walking starts on its own. Tone rounds contain five short 1,800 Hz pulses.</p>
+          <p>A <a href="https://pubmed.ncbi.nlm.nih.gov/9317246/" rel="noreferrer" target="_blank">study of American cockroaches</a> found that a sensory organ in their legs responds to sound. Other species may respond differently. The test measures walking only. A still insect may be alive.</p>
+          <p>Compare the movement rates after excluding skips. Repeated sightings may involve the same individual, and live observers can hear the tone. A difference in one session can happen by chance.</p>
+        </details>
+        <details><summary>Scoring a muted video</summary>
+          <p>If you already have a recording of this test, align 0:00 with the start of the timer, before the first tone. Mute the recording. Use Score a muted video to step through each observation window. Play the video separately. No file is uploaded.</p>
+        </details>
+        <details><summary>History and offline use</summary>
+          <p>Your last 50 scored or skipped sessions and notes stay in this browser. Clearing site data removes them. Copy a result to keep a separate record. The app requests no camera or microphone access.</p>
+          <p id="offline-tip">After the app finishes caching, you can reopen it offline in this browser. On Android, use your browser’s Add to Home screen option for quick access.</p>
+          <p id="offline" class="small" role="status"></p>
+        </details>
+        <a class="back" href="#test"><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Back to test</a>
+      </section>
+    </main>
+    <footer>
+      <span>Movement only. No proven pest control effect.</span>
+      <a href="https://github.com/affxnx/roach-response" target="_blank" rel="noreferrer">View on GitHub <svg class="icon" aria-hidden="true"><use href="#icon-ArrowUpRight"/></svg></a>
+    </footer>
+  </div>
+  <!-- Heroicons 2.2.0, Tailwind Labs. See THIRD-PARTY-NOTICES.txt. -->
+  <svg class="sprite" aria-hidden="true" width="0" height="0">
+    <symbol id="icon-Clock" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/></symbol>
+    <symbol id="icon-QueueList" viewBox="0 0 16 16"><path d="M2 4a2 2 0 0 1 2-2h8a2 2 0 1 1 0 4H4a2 2 0 0 1-2-2ZM2 9.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 9.25ZM2.75 12.5a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H2.75Z"/></symbol>
+    <symbol id="icon-SpeakerWave" viewBox="0 0 16 16"><path d="M7.557 2.066A.75.75 0 0 1 8 2.75v10.5a.75.75 0 0 1-1.248.56L3.59 11H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.59l3.162-2.81a.75.75 0 0 1 .805-.124ZM12.95 3.05a.75.75 0 1 0-1.06 1.06 5.5 5.5 0 0 1 0 7.78.75.75 0 1 0 1.06 1.06 7 7 0 0 0 0-9.9Z"/><path d="M10.828 5.172a.75.75 0 1 0-1.06 1.06 2.5 2.5 0 0 1 0 3.536.75.75 0 1 0 1.06 1.06 4 4 0 0 0 0-5.656Z"/></symbol>
+    <symbol id="icon-Play" viewBox="0 0 16 16"><path d="M3 3.732a1.5 1.5 0 0 1 2.305-1.265l6.706 4.267a1.5 1.5 0 0 1 0 2.531l-6.706 4.268A1.5 1.5 0 0 1 3 12.267V3.732Z"/></symbol>
+    <symbol id="icon-VideoCamera" viewBox="0 0 16 16"><path d="M3 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H3ZM15 4.75a.75.75 0 0 0-1.28-.53l-2 2a.75.75 0 0 0-.22.53v2.5c0 .199.079.39.22.53l2 2a.75.75 0 0 0 1.28-.53v-6.5Z"/></symbol>
+    <symbol id="icon-ArrowTrendingUp" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M9.808 4.057a.75.75 0 0 1 .92-.527l3.116.849a.75.75 0 0 1 .528.915l-.823 3.121a.75.75 0 0 1-1.45-.382l.337-1.281a23.484 23.484 0 0 0-3.609 3.056.75.75 0 0 1-1.07.01L6 8.06l-3.72 3.72a.75.75 0 1 1-1.06-1.061l4.25-4.25a.75.75 0 0 1 1.06 0l1.756 1.755a25.015 25.015 0 0 1 3.508-2.85l-1.46-.398a.75.75 0 0 1-.526-.92Z" clip-rule="evenodd"/></symbol>
+    <symbol id="icon-Pause" viewBox="0 0 16 16"><path d="M4.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-1ZM10.5 2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-1Z"/></symbol>
+    <symbol id="icon-Forward" viewBox="0 0 16 16"><path d="M2.53 3.956A1 1 0 0 0 1 4.804v6.392a1 1 0 0 0 1.53.848l5.113-3.196c.16-.1.279-.233.357-.383v2.73a1 1 0 0 0 1.53.849l5.113-3.196a1 1 0 0 0 0-1.696L9.53 3.956A1 1 0 0 0 8 4.804v2.731a.992.992 0 0 0-.357-.383L2.53 3.956Z"/></symbol>
+    <symbol id="icon-ArrowLeft" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M14 8a.75.75 0 0 1-.75.75H4.56l3.22 3.22a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 0 1 1.06 1.06L4.56 7.25h8.69A.75.75 0 0 1 14 8Z" clip-rule="evenodd"/></symbol>
+    <symbol id="icon-Stop" viewBox="0 0 16 16"><rect width="10" height="10" x="3" y="3" rx="1.5"/></symbol>
+    <symbol id="icon-ClipboardDocument" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.986 3H12a2 2 0 0 1 2 2v6a2 2 0 0 1-1.5 1.937v-2.523a2.5 2.5 0 0 0-.732-1.768L8.354 5.232A2.5 2.5 0 0 0 6.586 4.5H4.063A2 2 0 0 1 6 3h.014A2.25 2.25 0 0 1 8.25 1h1.5a2.25 2.25 0 0 1 2.236 2ZM10.5 4v-.75a.75.75 0 0 0-.75-.75h-1.5a.75.75 0 0 0-.75.75V4h3Z" clip-rule="evenodd"/><path d="M3 6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3.586a1 1 0 0 0-.293-.707L7.293 6.293A1 1 0 0 0 6.586 6H3Z"/></symbol>
+    <symbol id="icon-Share" viewBox="0 0 16 16"><path d="M12 6a2 2 0 1 0-1.994-1.842L5.323 6.5a2 2 0 1 0 0 3l4.683 2.342a2 2 0 1 0 .67-1.342L5.995 8.158a2.03 2.03 0 0 0 0-.316L10.677 5.5c.353.311.816.5 1.323.5Z"/></symbol>
+    <symbol id="icon-Trash" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5a.75.75 0 0 1 .786-.711Z" clip-rule="evenodd"/></symbol>
+    <symbol id="icon-ArrowUpRight" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd"/></symbol>
+  </svg>
+</body>
+</html>
