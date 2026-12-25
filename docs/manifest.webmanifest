@@ -1,7 +1,8 @@
 {
   "name": "Roach Response",
   "short_name": "Roach Response",
-  "description": "Compare walking during sound and quiet observation windows.",
+  "description": "Offline Web Audio API behavioral experiment comparing cockroach movement during audible tone patterns and quiet controls.",
+  "categories": ["education", "utilities"],
   "lang": "en",
   "id": "./",
   "start_url": "./",

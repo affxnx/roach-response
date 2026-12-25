@@ -2,9 +2,18 @@
 
 [Open V2.1 on your phone](https://affxnx.github.io/roach-response/v2-1.html) · [Field protocol and research](PROTOCOL.md) · [Offline HTML](https://github.com/affxnx/roach-response/releases/download/v2.1.0/Roach-Response.html)
 
-Compare rising, falling and steady sounds against quiet in a five-minute observation. Record when walking starts and which way the insect moves relative to the phone. The app plays the signal, times each window and keeps the scores in your browser. Walking alone cannot establish a pest control effect.
+**Roach Response** is an open-source, offline-first **Web Audio API** behavioral experiment app (PWA) for testing **cockroach acoustic and movement responses** on a standard smartphone speaker. Designed for reproducible bioacoustics, entomology, and citizen-science observations, it runs randomized-block comparisons of audible tone patterns (**1,800 Hz**, **3,000 Hz**, rising and falling stepped sequences) against interleaved **silent controls**, paired with **blinded muted video review**, automatic client-side pulse alignment, and structured **CSV data export**.
+
+The app synthesizes all signals locally in zero-dependency vanilla JavaScript, schedules observation windows on the Web Audio clock, and keeps all scores on-device. Walking starts alone cannot establish repellency, injury, mortality, or pest control — this is a non-injurious movement assay, not an ultrasonic pest repellent.
 
 ![The Roach Response start screen with a five-minute pattern study and muted video scoring](preview.png)
+
+## Key capabilities
+
+- **Reproducible behavioral protocols (V1, V2, V2.1):** Compare steady 1,800 Hz and 3,000 Hz pulses, ascending and descending five-pulse patterns (1,800–3,000 Hz, −23 dBFS digital peak, 48 kHz source), and quiet controls across balanced randomized blocks.
+- **Structured ethogram & onset logging:** Separate primary walking and running starts from turns, antenna-only movement, stillness, and explicit exclusions (`Moving before`, `Lost view`, `Disturbed`, `Unsure`), plus optional travel direction (`Away`, `Across`, `Toward`) and approximate onset timing.
+- **Masked muted video review & pulse alignment:** Reconstruct randomized schedules on another device via a compact session code without revealing live answers, scrub local video silently, and match recorded pulse trains automatically in-browser.
+- **Offline-first & privacy-preserving:** Works as a GitHub Pages PWA (service worker cached) or a single self-contained HTML file with no backend, analytics, uploads, or camera/microphone permissions.
 
 ## Run a session
 

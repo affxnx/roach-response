@@ -1,8 +1,36 @@
 {
   "name": "roach-response",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
-  "description": "A local-first observation timer for controlled comparisons of sound patterns.",
+  "description": "Offline-first Web Audio API behavioral experiment app for testing cockroach movement responses to controlled audible tones and quiet controls with muted video review.",
+  "homepage": "https://affxnx.github.io/roach-response/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/affxnx/roach-response.git"
+  },
+  "bugs": {
+    "url": "https://github.com/affxnx/roach-response/issues"
+  },
+  "keywords": [
+    "cockroach",
+    "roach",
+    "bioacoustics",
+    "entomology",
+    "behavioral-experiment",
+    "insect-behavior",
+    "web-audio-api",
+    "acoustics",
+    "sound-experiment",
+    "randomized-block-design",
+    "blinded-review",
+    "video-analysis",
+    "audio-alignment",
+    "citizen-science",
+    "open-science",
+    "offline-first",
+    "pwa",
+    "vanilla-javascript"
+  ],
   "scripts": {
     "test": "node --test",
     "standalone": "node tools/standalone.mjs"
