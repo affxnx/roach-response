@@ -8,7 +8,7 @@ html = html.replace(/^.*<link rel="(?:manifest|apple-touch-icon)".*\n/gm, '')
   .replace('./specimen.svg', await data('specimen.svg'))
   .replace('<link rel="stylesheet" href="./style.css">', '<style>\n' + await from('style.css') + '\n</style>')
   .replace(/  <script defer src=.*<\/script>\n/g, '');
-const scripts = await Promise.all(['protocol.js','study.js','align.js','app.js'].map(from));
+const scripts = await Promise.all(['protocol.js','patterns.js','study.js','align.js','preview.js','app.js'].map(from));
 const license = await from('THIRD-PARTY-NOTICES.txt');
 html = html.replace('</body>', () => '<!--\n' + license + '\n-->\n' +
   scripts.map(js => '<script>\n' + js + '\n</script>').join('\n') + '\n</body>');

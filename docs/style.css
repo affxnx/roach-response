@@ -310,3 +310,52 @@ body[data-page="session"] main { align-content:start; padding-top:clamp(0px, (10
   .advice { margin-bottom:14px; }
   .specs { margin-block:14px; }
 }
+
+#listen { display:flex; width:fit-content; margin:6px auto 0; gap:8px; align-items:center; min-height:46px;
+  font-size:.94rem; font-weight:600; text-decoration:none; }
+#listen:hover { text-decoration:underline; }
+#sound-samples { margin-top:24px; }
+#sound-samples button { display:grid; grid-template-columns:auto 1fr auto; gap:18px; padding:14px 18px; text-align:left; }
+#sound-samples small { display:block; font-weight:400; color:var(--dim); }
+#sound-samples button > span:last-child, .pitches { color:var(--mint); }
+#sound-samples [aria-pressed=true] :is(small,span) { color:inherit; }
+.pitches { height:30px; width:62px; display:flex; justify-content:space-between; align-items:end; }
+.pitches i { position:relative; width:10px; height:5px; border-radius:2px; background:currentColor; }
+#play-note { min-height:1.5em; margin:8px 0; }
+#play-note:empty { display:block !important; }
+#sounds .back:last-child { margin-top:18px; }
+#direction { margin-bottom:6px; font-size:.875rem; color:var(--dim); }
+#motion { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px; }
+#motion button { padding:4px 6px; min-height:48px; }
+.travel { margin-top:4px; color:var(--mint); }
+.entry.wide-entry { display:flex; flex-direction:column; }
+@media(max-width:380px) {
+  #comparison .line { font-size:.93rem; gap:5px; }
+  #sound-samples button { gap:12px; padding-inline:14px; }
+  #pairing #code { font-size:1rem; }
+  #pairing button { padding-inline:10px; }
+  .expanded #interval { font-size:1.23rem; }
+}
+@media(max-height:820px) {
+  #session.expanded:not(.reviewing) .stage { display:flex; align-items:center; text-align:left; gap:16px; min-height:130px; }
+  .expanded #dial { width:74px; height:74px; flex-shrink:0; margin:0; }
+  .expanded #countdown { font-size:1.9rem; }
+  .expanded #phase { font-size:1.3rem; }
+  .expanded #timing { margin-top:6px; }
+  .expanded #track { gap:3px; }
+}
+@media(max-height:675px) {
+  #session.expanded:not(.reviewing) { padding-block:6px; }
+  #session.expanded:not(.reviewing) .stage { min-height:104px; padding:6px 0; gap:10px; }
+  .expanded:not(.reviewing) #status { font-size:.8rem; margin:5px auto 0; }
+  .expanded #answers { gap:5px; }
+  .expanded:not(.reviewing) #lag-label, .expanded #direction { font-size:.8rem; }
+}
+@media (max-height:475px) and (orientation:landscape) {
+  #session.expanded:not(.reviewing) .stage { min-height:62px; }
+  .expanded #dial { width:50px; height:50px; }
+  .expanded #countdown { font-size:1.3rem; }
+  .expanded:not(.reviewing) #direction > span { display:none; }
+  .expanded:not(.reviewing) #direction { width:50%; float:left; margin:0; padding-right:6px; }
+  .expanded #motion, .expanded #lags { gap:4px; }
+}

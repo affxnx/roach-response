@@ -1,5 +1,39 @@
 # Roach Response study protocol
 
+## V2.1 · Pattern study
+
+**Question** — Does the order of five pitches change the chance of a new walk or run when compared with the reverse order, a fixed pitch or quiet?
+
+V2.1 is the five-minute option. It uses the same peak, timing and endpoint as V2. The two new sounds contain exactly the same five individual pulses, played in opposite orders. This lets us compare pitch order without changing the set of pitches. A difference would not tell us whether the starting pitch, ending pitch or order mattered most.
+
+| Condition | Pulse frequencies in order (Hz) | Rounds |
+| --- | --- | --- |
+| Steady low | 1800, 1800, 1800, 1800, 1800 | 4 |
+| Steady high | 3000, 3000, 3000, 3000, 3000 | 4 |
+| Rising | 1800, 2100, 2400, 2700, 3000 | 4 |
+| Falling | 3000, 2700, 2400, 2100, 1800 | 4 |
+| Quiet | No scheduled sound | 4 |
+
+Each of four blocks independently shuffles the five conditions. All 20 rounds use **Find (3 s), Watch (3 s), Score (9 s)**. The app schedules 16 five-pulse groups. Each pulse lasts 140 ms, with 15 ms fades and 300 ms between starts. Digital peak stays near −23 dBFS. The original steady packets are identical to V2. The three intermediate pitches were chosen to space the steps evenly. Whether a cockroach distinguishes this pattern is an open question.
+
+### Observations and direction
+
+1. Keep volume low and speaker position fixed. Preview the sounds away from the observation area. The test uses the same samples. Previews never enter the results. Use the [V2 scoring rules](#how-to-score-one-round).
+2. Record a stationary view of the target plus a reference point from a few seconds before the test until after the last round. Note which side of the frame faces the phone. Leave the subject in its usual setting. If an insect is moving before Watch, or if you cannot follow one individual, use the matching exclusion button.
+3. For **Walk** and **Run** only, optionally record the first direction relative to the phone. **Away** increases the distance, **Toward** decreases it, and **Across** leaves it roughly unchanged. Leave direction blank when perspective prevents a judgment. A blank is reported as unmarked. Score direction in quiet rounds too. An insect following a rim or wall may have limited choices.
+4. The primary outcome stays the number of new walks or runs divided by scorable rounds. Compare rising with falling first. Inspect each alongside both fixed tones and quiet. Compare **Away** counts separately and include how many starts had an unknown direction. Avoid choosing a winner based on one start. Each fully scored condition has four observations, so a single start changes the percentage by 25 points.
+5. The V2.1 code begins with P and contains the four block orders, a session tag and a check character. Match it to the correct recording before review. Audio alignment checks the frequency of each pulse and needs at least 12 matches out of 16 groups without a conflicting match. Other windows are estimates. Keep the live and independent scores of one exposure together.
+
+### Why the study uses audible tones
+
+Some laboratory research reports mortality in German cockroaches exposed to a dedicated piezoelectric ultrasonic transmitter in a test chamber. The authors reported their strongest mortality effects at 40 and 75 kHz. These findings cannot establish that a phone speaker or an audible sequence produces the same outcome. The study concerned a particular apparatus and species. [Laboratory study and methods](https://doi.org/10.18502/jad.v17i1.13204).
+
+The 48 kHz digital source used here has a 24 kHz Nyquist limit. It cannot encode either reported frequency as a distinct tone. A phone volume setting also cannot tell us the sound pressure at the animal. [MDN on sampling and the Nyquist frequency](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Audio_concepts).
+
+A separate experiment with three commercial devices found inadequate repellency. [Huang and Subramanyam](https://repository.lsu.edu/entomology_pubs/821/). Another study of the American cockroach reported little sensitivity above about 3 kHz in its nerve recordings. [Decker, Jones and Gold](https://pubmed.ncbi.nlm.nih.gov/2754095/). These studies measured different outcomes. A short movement, an apparent lack of movement or a turn away from the speaker does not establish injury, death or sustained avoidance.
+
+---
+
 ## V2 · Frequency study
 
 **Question** — In a three-second observation of a resting cockroach, how often does it start walking or running during a 1,800 Hz pulse train, a 3,000 Hz pulse train or quiet?

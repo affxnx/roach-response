@@ -14,7 +14,7 @@
 <body>
   <h1>Roach Response</h1>
   <p id="status">Opening the frequency study…</p>
-  <a href="./">Open the app</a>
+  <a href="./?study=v2">Open the app</a>
   <script>
     // This address is outside the original cache. Activate the new assets
     // together so a returning browser can open V2 on the first visit.
@@ -34,7 +34,7 @@
           }
           await navigator.serviceWorker.ready;
         }
-        location.replace('./');
+        location.replace('./?study=v2');
       } catch {
         document.getElementById('status').textContent =
           'The offline update was unavailable. Open the app online and check for V2 above Movement test.';

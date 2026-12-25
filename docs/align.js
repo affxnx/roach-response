@@ -3,7 +3,8 @@ const Align = (() => {
   'use strict';
   // Measure energy at one frequency in 20 ms bins. Differencing reduces
   // the weight of low-frequency background noise and speech.
-  function peaks(samples, rate, hz) {
+  const X = typeof module === 'undefined' ? Patterns : require('./patterns');
+  function energy(samples, rate, hz) {
     const size = Math.round(rate / 50);
     const n = Math.floor(samples.length / size);
     const bins = new Float32Array(n);
@@ -26,10 +27,16 @@ const Align = (() => {
       }
       bins[b] = 2 * (x*x + y*y) / (size * (total + size * 1e-9));
     }
+    return bins;
+  }
+  function findPackets(bands, rate) {
+    const n=bands[0].length;
+    const size=Math.round(rate / 50);
     const candidates = [];
     for (let i = 0; i + 68 <= n; i++) {
       let strong = 0, strength = 0;
-      for (let p = i; p <= i+60; p += 15) {
+      for (let slot=0; slot<5; slot++) {
+        const p = i + slot*15, bins=bands[slot];
         let on = 0, off = 0;
         for (let j = 0; j < 7; j++) {
           on += bins[p+j];
@@ -39,7 +46,7 @@ const Align = (() => {
         if (contrast > 0.055) strong++;
         strength += contrast;
       }
-      for (let j = 0; j < 7; j++) strength -= ((bins[i-15+j] || 0) + (bins[i+75+j] || 0))/7;
+      for (let j = 0; j < 7; j++) strength -= ((bands[0][i-15+j] || 0) + (bands[4][i+75+j] || 0))/7;
       if (strong >= 4 && strength > 0.48) candidates.push({at:i*size/rate, strength});
     }
     const found = [];
@@ -48,8 +55,20 @@ const Align = (() => {
     }
     return found;
   }
+  function peaks(samples, rate, hz) {
+    return findPackets(Array(5).fill(energy(samples,rate,hz)),rate);
+  }
   function match(samples, rate, sequence) {
-    const hits = [[],peaks(samples, rate, 1800),peaks(samples, rate, 3000)];
+    const spectra = new Map();
+    const hits = [[]];
+    const groups = Array.from(new Set(sequence.filter(Boolean)));
+    for (const c of groups) {
+      const bands=X.trains[c].map(hz=>{
+        if (!spectra.has(hz)) spectra.set(hz,energy(samples,rate,hz));
+        return spectra.get(hz);
+      });
+      hits[c]=findPackets(bands,rate);
+    }
     const expected = sequence.flatMap((c,i) => c ? [i] : []);
     let anchors = [], best = 0;
     // Allow a recording to start up to one minute before Watch 1.
@@ -61,7 +80,7 @@ const Align = (() => {
         const h = nearby(sequence[j],j);
         return h ? [{...h, index:j}] : [];
       });
-      const conflict = sequence.some((c,j) => (c !== 1 && nearby(1,j)) || (c !== 2 && nearby(2,j)));
+      const conflict = sequence.some((c,j) => groups.some(k => k!==c && nearby(k,j)));
       const score = matches.reduce((v,h) => v + 1 + h.strength/10, 0);
       if (!conflict && score > best) {anchors = matches; best = score;}
     }

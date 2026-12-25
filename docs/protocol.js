@@ -12,29 +12,37 @@ const Protocol = (() => {
   const windowFor = i => [at(i), at(i) + 3];
   const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
-  function phaseAt(elapsed) {
+  function phaseAt(elapsed, rounds = order.length) {
+    const endTime = duration * rounds;
     const t = Math.max(0, elapsed);
-    if (t >= total) return null;
+    if (t >= endTime) return null;
     const round = Math.floor(t / duration);
     const local = t - round * duration;
     const phase = local < 3 ? 'find' : local < 6 ? 'watch' : 'score';
     const end = phase === 'find' ? 3 : phase === 'watch' ? 6 : duration;
-    return { round, phase, remaining: Math.ceil(end - local), left: Math.ceil(total - t) };
+    return { round, phase, remaining: Math.ceil(end - local), left: Math.ceil(endTime - t) };
   }
 
   // Rebuild the original 16-bit mono packet using a 15 ms raised-cosine ramp
   // at both edges. Web Audio resamples the buffer for the output device.
   function makePacket(hz = 1800) {
     if (hz !== 1800 && hz !== 3000) throw new RangeError('Unknown tone');
+    return makeTrain(Array(5).fill(hz));
+  }
+  function makeTrain(tones) {
+    if (tones.length !== 5 || !tones.every(hz => [1800,2100,2400,2700,3000].includes(hz))) {
+      throw new RangeError('Unknown pulse pattern');
+    }
     const data = new Float32Array(1.4 * sampleRate);
     const amplitude = 32767 * 10 ** (-23 / 20);
     for (let i = 0; i < 0.14 * sampleRate; i++) {
       const t = i / sampleRate;
       const edge = Math.min(1, t / 0.015, (0.14 - t) / 0.015);
       const envelope = Math.sin(Math.PI / 2 * edge) ** 2;
-      const wave = Math.sin(2 * Math.PI * hz * t);
-      const sample = Math.round(wave * envelope * amplitude) / 32768;
-      for (let p = 0; p < 5; p++) data[14400 * p + i] = sample;
+      for (let p = 0; p < tones.length; p++) {
+        const wave = Math.sin(2 * Math.PI * tones[p] * t);
+        data[14400 * p + i] = Math.round(wave * envelope * amplitude) / 32768;
+      }
     }
     return data;
   }
@@ -87,7 +95,7 @@ const Protocol = (() => {
     return rows.join('\r\n') + '\r\n';
   }
   return Object.freeze({ version, order, total, sampleRate, starts, windowFor, clock,
-    phaseAt, makePacket, schedule, summarize, report, csv });
+    phaseAt, makePacket, makeTrain, schedule, summarize, report, csv });
 })();
 
 if (typeof module !== 'undefined') module.exports = Protocol;

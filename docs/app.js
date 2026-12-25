@@ -2,6 +2,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const P = Protocol;
+  const X = Patterns;
+  const versions = ['v1','v2',X.version];
   const Audio = window.AudioContext || window.webkitAudioContext;
   const v1buttons = [...$('answers').children];
   let choices = v1buttons;
@@ -11,7 +13,7 @@
   const links = Array.from(document.querySelectorAll('nav a'));
   const panels = Array.from(document.querySelectorAll('main > section'));
   const key = 'roach-response.sessions.';
-  const pages = ['test', 'history', 'guide'];
+  const pages = ['test', 'history', 'guide', 'sounds'];
   const date = new Intl.DateTimeFormat(undefined, { dateStyle:'medium', timeStyle:'short' });
   let run = null, result = null, preparing = false;
   let saved = [], storageAvailable = true;
@@ -25,7 +27,7 @@
 
   function loadHistory() {
     try {
-      const history = ['v1','v2'].flatMap(version => {
+      const history = versions.flatMap(version => {
         const data = JSON.parse(localStorage.getItem(key + version) || '[]');
         if (!Array.isArray(data)) throw Error('Unreadable history');
         return data.filter(s => Study.isValid(s) && s.protocol === version);
@@ -55,6 +57,7 @@
     $('remove').hidden = !stored;
   }
   function show(panel) {
+    if (panel!=='sounds') stopPreview();
     const live = panel === 'session';
     for (const el of panels) el.hidden = el.id !== panel;
     for (const link of links) {
@@ -106,10 +109,18 @@
     }
   });
 
+  const initialVersion = new URLSearchParams(location.search).get('study');
+  if (versions.includes(initialVersion)) $('protocol').value = initialVersion;
   $('protocol').onchange = () => {
-    const modern = $('protocol').value === 'v2';
-    say('signals',modern ? '1.8 & 3 kHz' : '1,800 Hz');
-    document.querySelector('.intro .lead').textContent = modern ?
+    const extended = $('protocol').value === X.version;
+    const modern = $('protocol').value !== 'v1';
+    say('length',extended ? '5 minutes' : '3 minutes');
+    say('rounds',extended ? '20 rounds' : '12 rounds');
+    say('signals',extended ? '4 patterns' : modern ? '1.8 & 3 kHz' : '1,800 Hz');
+    $('start').querySelector('span').textContent = extended ? 'Start 5-minute test' : 'Start 3-minute test';
+    $('listen').hidden = !extended;
+    document.querySelector('.intro .lead').textContent = extended ?
+      'Does a resting cockroach start walking more often during rising, falling or steady tones than in silence?' : modern ?
       'Does a resting cockroach start walking more often at either frequency than in silence?' :
       'Does a resting cockroach start walking more often during a sound than during silence?';
   };
@@ -121,7 +132,7 @@
     watch:['Watch for movement', 'Watch the same roach. Wait before tapping.'],
     score:['Did it start walking?', 'Skip if it was already moving or went out of view.']
   };
-  for (const _ of P.order) $('track').append(element('i'));
+  function phaseNow() {return P.phaseAt(run.audio.currentTime-run.start,run.sequence.length);}
   function paint(enabled) {
     for (const button of choices) {
       button.disabled = !enabled;
@@ -129,6 +140,8 @@
     }
   }
   function prepareButtons() {
+    $('track').replaceChildren(...run.sequence.map(()=>element('i')));
+    $('session').classList.toggle('expanded',run.protocol===X.version);
     choices = v1buttons;
     if (run.modern) {
       choices = ['W','R','T','S','A','B','H','D','U'].map(code => {
@@ -149,6 +162,18 @@
       btn.onclick = () => setLag(value);
       $('lags').append(btn);
     }
+    $('motion').replaceChildren();
+    for (const [value,label] of Object.entries(X.directions)) {
+      const btn = element('button',label);
+      btn.dataset.direction = value;
+      btn.onclick = () => {
+        if (!run || run.protocol!==X.version || !Study.walking(run.answers[run.index])) return;
+        if (!run.video && phaseNow()?.round!==run.index) return;
+        run.directions[run.index] = run.directions[run.index]===value ? '' : value;
+        showTiming();
+      };
+      $('motion').append(btn);
+    }
     $('timing').hidden = true;
   }
   function canTime() {
@@ -156,13 +181,17 @@
   }
   function setLag(value) {
     if (!canTime()) return;
-    if (!run.video && P.phaseAt(run.audio.currentTime-run.start)?.round !== run.index) return;
+    if (!run.video && phaseNow()?.round !== run.index) return;
     run.lags[run.index] = run.lags[run.index] === value ? null : value;
     showTiming();
   }
   function showTiming() {
     $('timing').hidden = !canTime();
     if ($('timing').hidden) return;
+    $('direction').hidden = run.protocol!==X.version || !Study.walking(run.answers[run.index]);
+    for (const btn of $('motion').children) {
+      btn.setAttribute('aria-pressed',String(btn.dataset.direction===run.directions[run.index]));
+    }
     const t = Study.latency(run,run.index);
     say('lag-label', t ? 'Onset · '+t : 'When did it start? · optional');
     for (const btn of $('lags').children) {
@@ -172,7 +201,7 @@
     if (objectUrl) updatePlayer();
   }
   function meter() {
-    say('round', 'Round ' + (run.index + 1) + ' of 12');
+    say('round', 'Round ' + (run.index + 1) + ' of ' + run.sequence.length);
     [...$('track').children].forEach((el,i) => {
       el.className = i === run.index ? 'current' : i < run.index ? 'done' : '';
     });
@@ -192,19 +221,20 @@
   function setup(version, code='') {
     releaseVideo();
     reviewProtocol = version;
-    const modern = version === 'v2';
+    const modern = version !== 'v1';
     $('link-session').hidden = !modern;
     $('session-code').value = code;
+    $('session-code').placeholder = version===X.version ? 'e.g. P1KAO00-GEZC' : 'e.g. 2314-5YKMP';
     $('recent').replaceChildren(new Option('Choose a saved live test…',''));
     if (storageAvailable) loadHistory();
-    for (const s of saved.filter(s => s.protocol === 'v2' && !s.video && s.complete)) {
+    for (const s of saved.filter(s => s.protocol === version && !s.video && s.complete)) {
       $('recent').append(new Option(date.format(s.date) + ' · ' + s.code, s.code));
     }
     $('recent').hidden = $('recent').length < 2;
     $('offset').value = 3;
     $('sync').hidden = true;
     $('review').disabled = $('sync').disabled = false;
-    say('setup-info',modern ? 'V2 · Match the recording to its randomized test.' :
+    say('setup-info',modern ? version.toUpperCase()+' · Match the recording to its randomized test.' :
       'V1 · Use the original fixed schedule. Each score advances to the next window.');
     clearTiming();
     show('setup');
@@ -231,8 +261,10 @@
   };
   function reviewPlan() {
     const code = reviewProtocol==='v1' ? '' :
-      $('session-code').value.trim().toUpperCase().replace(/^([1-6]{4})-?([A-Z0-9]{5})$/,'$1-$2');
-    const sequence = reviewProtocol==='v2' ? Study.plan(code) : P.order;
+      $('session-code').value.trim().toUpperCase()
+        .replace(/^([1-6]{4})-?([A-Z0-9]{5})$/,'$1-$2')
+        .replace(/^(P[A-Z0-9]{6})-?([A-Z0-9]{4})$/,'$1-$2');
+    const sequence = reviewProtocol===X.version ? X.plan(code) : reviewProtocol==='v2' ? Study.plan(code) : P.order;
     return {code, sequence};
   }
   $('sync').onclick = async () => {
@@ -295,7 +327,7 @@
     say('status',run.modern ? 'Select an answer, then advance.' : 'Select an answer to advance.');
     $('prev').disabled = run.index === 0;
     $('next').disabled = !run.answers[run.index];
-    say('next',run.index===11 ? 'Finish' : 'Next round');
+    say('next',run.index===run.sequence.length-1 ? 'Finish' : 'Next round');
     paint(true);
     showTiming();
     if (objectUrl && $('movie').getBoundingClientRect().top<0) window.scrollTo(0,0);
@@ -373,8 +405,8 @@
   function tick() {
     if (!run || run.video) return;
     const elapsed = run.audio.currentTime - run.start;
-    const now = P.phaseAt(elapsed);
-    if (!now) { finish('Test complete', 12); return; }
+    const now = P.phaseAt(elapsed,run.sequence.length);
+    if (!now) { finish('Test complete', run.sequence.length); return; }
     if (run.phase !== now.phase || run.index !== now.round) {
       run.index = now.round;
       run.phase = now.phase;
@@ -398,8 +430,9 @@
     run.frame = requestAnimationFrame(tick);
   }
   function begin(audio, start, protocol, code, sequence, windows, sync = 'timer') {
-    run = { audio, start, video: !audio, protocol, modern:protocol==='v2', code, sequence, sync,
-      windows, measured:alignment?.measured, lags:Array(12).fill(null), answers:Array(12).fill(null), index:0,
+    run = { audio, start, video: !audio, protocol, modern:protocol!=='v1', code, sequence, sync,
+      windows, measured:alignment?.measured, lags:Array(sequence.length).fill(null),
+      directions:Array(sequence.length).fill(''), answers:Array(sequence.length).fill(null), index:0,
       phase:'', frame:0, date:Date.now() };
     $('lags').replaceChildren();
     prepareButtons();
@@ -441,7 +474,8 @@
       active.index + Number(active.answers[active.index] !== null || active.phase === 'score'));
     const entry = {
       id: active.date.toString(36), date:active.date, video:active.video, rate, outcome,
-      protocol:active.protocol, sequence:active.sequence, complete:count===P.order.length,
+      protocol:active.protocol, sequence:active.sequence, complete:count===active.sequence.length,
+      directions:active.protocol===X.version ? active.directions.slice(0,n) : undefined,
       code:active.code, windows:active.windows, measured:active.measured, lags:active.lags.slice(0,n), sync:active.sync,
       answers: active.answers.slice(0,n).map(a => a || '-'), notes:''
     };
@@ -464,8 +498,9 @@
       if (audio.state !== 'running' || document.hidden || $('test').hidden) throw Error('Inactive');
       const start = audio.currentTime + 0.15;
       const version = $('protocol').value;
-      const code = version==='v2' ? Study.codeFor() : '';
-      const sequence = code ? Study.plan(code) : P.order;
+      const planner = version===X.version ? X : Study;
+      const code = version==='v1' ? '' : planner.codeFor();
+      const sequence = code ? planner.plan(code) : P.order;
       if (code) Study.schedule(audio,start,sequence);
       else P.schedule(audio,start);
       begin(audio, start, version, code, sequence);
@@ -476,13 +511,13 @@
     } finally {
       clearTimeout(timeout);
       preparing = $('manual').disabled = $('start').disabled = false;
-      label.textContent = 'Start 3-minute test';
+      $('protocol').onchange();
     }
   };
   $('manual').onclick = () => { if (!run && !preparing) navigate('review'); };
   $('next').onclick = () => {
     if (!run?.video || !run.answers[run.index]) return;
-    if (run.index === 11) finish('Review complete', 12);
+    if (run.index === run.sequence.length-1) finish('Review complete', run.sequence.length);
     else { run.index++; renderVideo(); }
   };
   $('prev').onclick = () => {
@@ -494,13 +529,16 @@
   function score(button) {
     if (!run) return;
     if (!run.video) {
-      const state = P.phaseAt(run.audio.currentTime - run.start);
+      const state = phaseNow();
       if (state?.phase !== 'score' || state.round !== run.index) return;
     }
-    if (run.answers[run.index] !== button.dataset.code) run.lags[run.index] = null;
+    if (run.answers[run.index] !== button.dataset.code) {
+      run.lags[run.index] = null;
+      run.directions[run.index] = '';
+    }
     run.answers[run.index] = button.dataset.code;
     if (run.video && !run.modern) {
-      if (run.index === 11) finish('Review complete', 12);
+      if (run.index === run.sequence.length-1) finish('Review complete', run.sequence.length);
       else { run.index++; renderVideo(); }
     } else {
       paint(true);
@@ -518,10 +556,10 @@
     result = item;
     say('outcome', item.outcome);
     const n = item.answers.length;
-    const modern = item.protocol === 'v2';
+    const modern = item.protocol !== 'v1';
     const conditions = Study.groups(item);
     const name = c => modern ? Study.labels[c] : c ? 'Tone' : 'Quiet';
-    say('details', date.format(item.date) + ' · ' + n + '/12 rounds · ' + (item.video ? 'Video' : 'Live') + ' · ' + item.protocol);
+    say('details', date.format(item.date) + ' · ' + n + '/' + item.sequence.length + ' rounds · ' + (item.video ? 'Video' : 'Live') + ' · ' + item.protocol);
     $('pairing').hidden = !modern || !n;
     say('code',item.code || '');
     say('copy-code','Copy code');
@@ -541,13 +579,16 @@
       const categories = modern ? ['W','R','T','A','S'] : ['M','S'];
       const counts = categories.map(k => Study.all[k]+' '+group.tally(k)).join(' · ') + ' · Skipped '+group.skipped;
       $('comparison').append(row,scale,element('p',counts,'small'));
+      if (item.protocol===X.version && group.moves) {
+        $('comparison').append(element('p',X.breakdown(item,c),'travel small'));
+      }
     }
     const comparable = conditions.every(c => Study.summary(item,c).count > 0);
     say('finding',comparable ?
       (modern ? 'Starts include walking and running. ' : '') +
       'Skipped rounds are excluded. A difference in a few rounds can happen by chance.' :
       'At least one clear observation per condition is needed to compare them.');
-    const other = modern && saved.find(s => s.code === item.code && s.video !== item.video && s.complete);
+    const other = modern && saved.find(s => s.protocol===item.protocol && s.code === item.code && s.video !== item.video && s.complete);
     $('agreement').hidden = !other;
     $('by-round').hidden = !n;
     $('by-round').open = false;
@@ -556,7 +597,7 @@
     item.answers.forEach((a,i) => {
       const row = element('div','','line');
       const lag = Study.latency(item,i);
-      const label = Study.all[a] + (lag ? ' · '+lag : '');
+      const label = [Study.all[a],X.directions[X.direction(item,i)],lag].filter(Boolean).join(' · ');
       row.append(element('span',(i+1)+' · '+name(item.sequence[i])),element('strong',label));
       if (item.video && item.windows?.[i] != null) {
         const source = {pulse:'Pulse match',estimated:'Estimated',manual:'Manual'};
@@ -568,7 +609,7 @@
           shared++;
           if (Study.walking(a) === Study.walking(b)) agreed++;
         }
-        row.append(element('span',(other.video?'Video':'Live')+' · '+Study.all[b],'small'));
+        row.append(element('span',[other.video?'Video':'Live',Study.all[b],X.directions[X.direction(other,i)]].filter(Boolean).join(' · '),'small'));
       }
       $('round-list').append(row);
     });
@@ -655,13 +696,14 @@
     for (const item of saved) {
       const row = element('a','','entry');
       row.href = '#result-' + item.id;
+      if (item.protocol===X.version) row.classList.add('wide-entry');
       const detail = Study.groups(item).map(c => {
         const s = Study.summary(item,c);
-        return (item.protocol==='v2' ? ['Quiet','1.8 kHz','3 kHz'][c] : c ? 'Tone' : 'Quiet') +
+        return (item.protocol!=='v1' ? ['Quiet','1.8 kHz','3 kHz','Rising','Falling'][c] : c ? 'Tone' : 'Quiet') +
           ' ' + (s.count ? s.moves+'/'+s.count : '—');
       }).join(' · ');
       row.append(element('strong',date.format(item.date)),
-        element('span',item.outcome + ' · ' + item.answers.length + '/12 · ' + (item.code || item.protocol),'small'),
+        element('span',item.outcome + ' · ' + item.answers.length + '/' + item.sequence.length + ' · ' + item.protocol + (item.code?' · '+item.code:''),'small'),
         element('span',detail,'small'));
       $('entries').append(row);
     }
@@ -689,6 +731,7 @@
       if (probe) await probe.close().catch(() => {});
     }
   };
+  const stopPreview = SoundPreview.init($('sound-samples'),$('play-note'));
   loadHistory();
   route();
   if (location.protocol === 'file:') {

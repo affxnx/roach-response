@@ -3,8 +3,9 @@
 const Study = (() => {
   'use strict';
   const P = typeof module === 'undefined' ? Protocol : require('./protocol');
+  const X = typeof module === 'undefined' ? Patterns : require('./patterns');
   const blocks = ['012','021','102','120','201','210'];
-  const labels = ['Quiet', '1,800 Hz', '3,000 Hz'];
+  const labels = ['Quiet', '1,800 Hz', '3,000 Hz', 'Rising', 'Falling'];
   const frequencies = [0, 1800, 3000];
   const choices = {
     S:'Still', A:'Antennae', T:'Turn only', W:'Walk', R:'Run',
@@ -12,7 +13,7 @@ const Study = (() => {
   };
   const all = {...choices, M:'Moved', '-':'Missed'};
   const timing = { early:'0–1 s', middle:'1–2 s', late:'2–3 s' };
-  const groups = item => item.protocol === 'v2' ? [1,2,0] : [1,0];
+  const groups = item => item.protocol === X.version ? [1,2,3,4,0] : item.protocol === 'v2' ? [1,2,0] : [1,0];
   function codeFor(random = Math.random) {
     const pattern = Array.from({length:4}, () => 1 + Math.floor(random()*6)).join('');
     const tag = Math.floor(random() * 36**5).toString(36).toUpperCase().padStart(5,'0');
@@ -27,7 +28,7 @@ const Study = (() => {
     sequence.forEach((condition,i) => {
       if (!condition) return;
       if (!buffers.has(condition)) {
-        const data = P.makePacket(frequencies[condition]);
+        const data = X.packet(condition);
         const buffer = audio.createBuffer(1,data.length,P.sampleRate);
         buffer.copyToChannel(data,0);
         buffers.set(condition,buffer);
@@ -51,13 +52,13 @@ const Study = (() => {
   function isValid(s) {
     if (!s || typeof s.id!=='string' || typeof s.date!=='number' ||
       !Number.isFinite(new Date(s.date).getTime()) || typeof s.outcome!=='string' ||
-      typeof s.notes!=='string' || !Array.isArray(s.answers) || s.answers.length>12 ||
-      !Array.isArray(s.sequence) || s.sequence.length!==12 || (s.rate && !Number.isFinite(s.rate))) return false;
+      typeof s.notes!=='string' || !Array.isArray(s.answers) || s.answers.length>(s.protocol===X.version ? X.rounds : 12) ||
+      !Array.isArray(s.sequence) || s.sequence.length!==(s.protocol===X.version ? X.rounds : 12) || (s.rate && !Number.isFinite(s.rate))) return false;
     if (s.protocol==='v1') return s.sequence.every(x=>x===0||x===1) &&
       s.answers.every(a=>['M','S','-'].includes(a));
-    if (s.protocol!=='v2') return false;
+    if (s.protocol!=='v2' && s.protocol!==X.version) return false;
     try {
-      const expected=plan(s.code);
+      const expected=s.protocol===X.version ? X.plan(s.code) : plan(s.code);
       return s.sequence.every((x,i)=>x===expected[i]) && s.answers.every(
         a=>a==='-' || Object.hasOwn(choices,a));
     } catch {return false;}
@@ -74,27 +75,32 @@ const Study = (() => {
   }
   function report(item) {
     if (item.protocol==='v1') return P.report(item);
-    const lines = ['Roach Response · protocol v2 · ' + (item.video?'muted review':'live'),
-      'Session '+item.code+' · '+item.outcome+' · '+item.answers.length+'/12 rounds'];
+    const expanded=item.protocol===X.version;
+    const lines = ['Roach Response · protocol '+item.protocol+' · ' + (item.video?'muted review':'live'),
+      'Session '+item.code+' · '+item.outcome+' · '+item.answers.length+'/'+item.sequence.length+' rounds'];
     for(const c of groups(item)) {
       const s=summary(item,c);
       lines.push(labels[c]+'  '+s.moves+'/'+s.count+' started walking or running, '+s.skipped+' skipped');
+      if (expanded && s.moves) lines.push('Travel  '+X.breakdown(item,c));
     }
     const offsets=item.answers.map((a,i)=>latency(item,i) ? (i+1)+'='+latency(item,i) : '').filter(Boolean);
     return lines.concat([
-      'Order  '+item.sequence.map(c=>'Q13'[c]).join('')+'  (1 = 1800 Hz, 3 = 3000 Hz, Q = quiet)',
+      'Order  '+item.sequence.map(c=>'Q13RF'[c]).join('')+
+        '  (1 = 1800 Hz, 3 = 3000 Hz, '+(expanded?'R rising, F falling, ':'')+'Q quiet)',
+      expanded ? 'Direction  '+item.answers.map((_,i)=>X.direction(item,i).slice(0,2)||'--').join(' ')+
+        '  (aw away, to toward, ac across, -- no direction)' : '',
       'Scores  '+item.answers.join(''),
       'S still, A antennae, T turn, W walk, R run, B moving before, H lost view, D disturbed, U unsure, - missed',
       offsets.length ? 'Approx. onset from Watch start  '+offsets.join(', ') : '',
       item.rate ? 'Browser sample rate  '+item.rate+' Hz' : '',
       item.video ? 'Timing  '+item.sync+(item.sync==='automatic' ?
-        ' · pulse groups matched '+(item.measured || []).filter(Boolean).length+'/8' : '') : '', item.notes.trim()
+        ' · pulse groups matched '+(item.measured || []).filter(Boolean).length+'/'+item.sequence.filter(Boolean).length : '') : '', item.notes.trim()
     ]).filter(Boolean).join('\n');
   }
   function csv(entries) {
-    const rows=['session_utc,protocol,mode,completed,sample_rate_hz,round,condition,observation,session_code,frequency_hz,eligible,walk_or_run,detail,onset_seconds,onset_band,window_start_s,sync,timing_source'];
+    const rows=['session_utc,protocol,mode,completed,sample_rate_hz,round,condition,observation,session_code,frequency_hz,eligible,walk_or_run,detail,onset_seconds,onset_band,window_start_s,sync,timing_source,pattern,pulse_frequencies_hz,direction_relative_to_phone'];
     for(const item of entries) {
-      const v2=item.protocol==='v2';
+      const v2=item.protocol!=='v1';
       item.answers.forEach((a,i)=>{
         const c=item.sequence[i], lag=item.lags?.[i];
         const scored=eligible(a), moves=walking(a);
@@ -102,10 +108,11 @@ const Study = (() => {
         const start=item.windows?.[i] ?? P.windowFor(i)[0];
         rows.push([new Date(item.date).toISOString(),item.protocol,item.video?'video':'live',
           item.complete?'yes':'no',item.rate||'',i+1,c?'tone':'quiet',obs,
-          v2?item.code:'',frequencies[c],scored?'yes':'no',scored?Number(moves):'',
+          v2?item.code:'',frequencies[c]??'',scored?'yes':'no',scored?Number(moves):'',
           all[a], Number.isFinite(lag)?lag.toFixed(2):'',Object.hasOwn(timing,lag)?lag:'',
           Number.isFinite(start)?start.toFixed(3):'',
-          ['automatic','manual','timer'].includes(item.sync)?item.sync:'timer',timingSource(item,i)].join(','));
+          ['automatic','manual','timer'].includes(item.sync)?item.sync:'timer',timingSource(item,i),
+          X.names[c],X.trains[c].join(' '),X.direction(item,i)].join(','));
       });
     }
     return rows.join('\r\n')+'\r\n';

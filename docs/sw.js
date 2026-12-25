@@ -2,9 +2,9 @@
 // Increment the app version here for every release, including static asset changes.
 // Existing pages keep their in-memory audio and controls until navigation.
 const prefix = 'roach-response:' + self.registration.scope + ':';
-const cacheName = prefix + '2.0.0';
+const cacheName = prefix + '2.1.0';
 const base = self.registration.scope;
-const urls = ['index.html', 'v2.html', 'style.css', 'app.js', 'protocol.js', 'study.js', 'align.js', 'specimen.svg',
+const urls = ['index.html', 'v2.html', 'v2-1.html', 'style.css', 'app.js', 'protocol.js', 'patterns.js', 'preview.js', 'study.js', 'align.js', 'specimen.svg',
   'mark.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
   'THIRD-PARTY-NOTICES.txt'].map(path => new URL(path, base).href);
 
