@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1717">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <title>Roach Response · Open V2</title>
+  <style>
+    body{margin:auto;max-width:32rem;padding:20vh 24px;background:#0d1717;color:#f2f5ed;font:1rem/1.6 system-ui,sans-serif}
+    a{color:#a0ebc1} h1{letter-spacing:-.04em}
+  </style>
+</head>
+<body>
+  <h1>Roach Response</h1>
+  <p id="status">Opening the frequency study…</p>
+  <a href="./">Open the app</a>
+  <script>
+    // This address is outside the original cache. Activate the new assets
+    // together so a returning browser can open V2 on the first visit.
+    (async () => {
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+          if (navigator.onLine) await reg.update();
+          const worker = reg.installing || reg.waiting;
+          if (worker && worker.state !== 'activated') {
+            await new Promise((resolve,reject) => {
+              worker.addEventListener('statechange', () => {
+                if (worker.state==='activated') resolve();
+                if (worker.state==='redundant') reject();
+              });
+            });
+          }
+          await navigator.serviceWorker.ready;
+        }
+        location.replace('./');
+      } catch {
+        document.getElementById('status').textContent =
+          'The offline update was unavailable. Open the app online and check for V2 above Movement test.';
+      }
+    })();
+  </script>
+</body>
+</html>

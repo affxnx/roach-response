@@ -24,14 +24,15 @@ const Protocol = (() => {
 
   // Rebuild the original 16-bit mono packet using a 15 ms raised-cosine ramp
   // at both edges. Web Audio resamples the buffer for the output device.
-  function makePacket() {
+  function makePacket(hz = 1800) {
+    if (hz !== 1800 && hz !== 3000) throw new RangeError('Unknown tone');
     const data = new Float32Array(1.4 * sampleRate);
     const amplitude = 32767 * 10 ** (-23 / 20);
     for (let i = 0; i < 0.14 * sampleRate; i++) {
       const t = i / sampleRate;
       const edge = Math.min(1, t / 0.015, (0.14 - t) / 0.015);
       const envelope = Math.sin(Math.PI / 2 * edge) ** 2;
-      const wave = Math.sin(2 * Math.PI * 1800 * t);
+      const wave = Math.sin(2 * Math.PI * hz * t);
       const sample = Math.round(wave * envelope * amplitude) / 32768;
       for (let p = 0; p < 5; p++) data[14400 * p + i] = sample;
     }

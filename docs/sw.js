@@ -1,16 +1,16 @@
 'use strict';
 // Increment the app version here for every release, including static asset changes.
-// Leave an active test on its original build until all tabs using it close.
+// Existing pages keep their in-memory audio and controls until navigation.
 const prefix = 'roach-response:' + self.registration.scope + ':';
-const cacheName = prefix + '1.0.0';
+const cacheName = prefix + '2.0.0';
 const base = self.registration.scope;
-const urls = ['index.html', 'style.css', 'app.js', 'protocol.js', 'specimen.svg',
+const urls = ['index.html', 'v2.html', 'style.css', 'app.js', 'protocol.js', 'study.js', 'align.js', 'specimen.svg',
   'mark.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
   'THIRD-PARTY-NOTICES.txt'].map(path => new URL(path, base).href);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(urls.map(url => new Request(url, { cache:'reload' })))));
+    cache.addAll(urls.map(url => new Request(url, { cache:'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

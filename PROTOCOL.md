@@ -1,10 +1,78 @@
-# Protocol v1
+# Roach Response study protocol
+
+## V2 · Frequency study
+
+**Question** — In a three-second observation of a resting cockroach, how often does it start walking or running during a 1,800 Hz pulse train, a 3,000 Hz pulse train or quiet?
+
+Our primary comparison is the proportion starting to walk or run at each frequency versus quiet within V2. Both frequencies are candidates. A special response to either one is uncertain. The original V1 protocol appears below and remains selectable in the app.
+
+### Why these two frequencies?
+
+- In the American cockroach, the subgenual organ in the leg responds to airborne sound, with the strongest response near **1,800 Hz**. In additional experiments, brief tones, usually **3,000 Hz**, elicited small responses measured on a sensitive apparatus. Most were hard to see. In a freely moving colony, louder tones did not yield a reliable visible change. The paper makes **3,000 Hz** an interesting second comparison but gives us no reason to expect it to work better. [Shaw, 1994, especially Fig. 13 and the behavioral tests](https://doi.org/10.1242/jeb.193.1.13).
+- A leg receptor can respond to both airborne sound and vibration transmitted through a surface. If the phone shares the target surface, a visible response cannot distinguish those pathways. Air movement and contact with the antennae are additional possible cues. Use a separate phone support and keep hands, lighting and airflow steady. [Shaw, companion study](https://pubmed.ncbi.nlm.nih.gov/7815071/) and [Study of antennal sensing](https://pubmed.ncbi.nlm.nih.gov/12607037/).
+- Small body size alone leaves the species and developmental stage uncertain. One German cockroach study found that complex clicks with several peaks from 7 to 14 kHz attracted nymphs in a choice task. Adults in the same assay showed no such preference. An approach to a click and a walking start during a pure tone answer different questions. [Mistal and colleagues, The Canadian Entomologist](https://www.cambridge.org/core/journals/canadian-entomologist/article/evidence-for-sonic-communication-in-the-german-cockroach-dictyoptera-blattellidae/A5ECDB0E2376C25431DA28C9B3D3A3CA).
+- Three commercial ultrasound devices failed to produce adequate repellency against German cockroaches in a published comparison. This study gives us little reason to pursue ultrasound. [Huang and Subramanyam](https://repository.lsu.edu/entomology_pubs/821/).
+
+**Design decision.** V2 changes carrier frequency while holding pulse timing and digital peak fixed between the two sound conditions. It also shuffles the three conditions and distinguishes types of movement. Compare conditions inside V2. Changes in ordering and scoring make a simple V2 versus V1 comparison difficult to interpret.
+
+### Signal and timing
+
+| Setting | V2 specification |
+| --- | --- |
+| Length | 180 seconds, 12 rounds of 15 seconds |
+| Assignments | Four blocks of three. Each block independently shuffles 1,800 Hz, 3,000 Hz and quiet. |
+| Find | First 3 seconds. Identify one visible resting individual before the condition starts. |
+| Watch | From 3 seconds up to 6 seconds within each round. Identical display for all conditions. |
+| Score | Last 9 seconds. Answers may be corrected during this period. |
+| Waveform | Five 140 ms sine pulses, spaced 300 ms onset to onset. The last pulse ends 1.34 s after Watch begins. |
+| Amplitude | 15 ms raised-cosine edges. Peak approximately −23 dBFS at both frequencies. |
+| Source | 48 kHz mono, 16-bit quantization. Web Audio may resample to the output device. |
+| Quiet | No audio source scheduled. Ambient sounds may still be present. |
+
+The phone may reproduce each frequency at a different physical level. A browser sample rate, volume slider or recorded pulse cannot measure the sound pressure at the insect. A recording outside a container cannot tell us what reached the inside. Keep the phone speaker low, disconnect headphones and Bluetooth, and stop if uncomfortable. [WHO guidance on safe listening](https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening).
+
+The first four digits in the session code select permutations for reproducibility. Five additional characters distinguish tests that share an order. Giving the reviewer only the recording and code avoids displaying live answers. A participant who heard the test, saw the live results or knows how to interpret the code could still know the order. Randomization and masked outcome assessment address different sources of bias. See the ARRIVE explanations of [randomization](https://arriveguidelines.org/arrive-guidelines/randomisation/4a/explanation) and [masking](https://arriveguidelines.org/arrive-guidelines/blindingmasking/5/explanation).
+
+### How to score one round
+
+Choose the target before Watch. Follow one individual for the full window. Avoid switching to a different one after movement begins. If there are several visible, agree on a repeatable rule such as the resting insect nearest a fixed mark. Keep the same rule in quiet rounds.
+
+| Button | Observation | Primary outcome |
+| --- | --- | --- |
+| Walk | A first step carries the body forward, backward or sideways | Start |
+| Run | A new rapid dash | Start |
+| Turn only | Body rotates in place without traveling | No start |
+| Antennae | Only the antennae move | No start |
+| Still | No movement is visible | No start |
+| Moving before | Walking was already underway when Watch began | Exclude |
+| Lost view | No clear target, or the view was lost before a start could be judged | Exclude |
+| Disturbed | A bump, moving shadow, draft or other interruption interfered | Exclude |
+| Unsure | Unclear onset, slip, incomplete baseline or ambiguous behavior | Exclude |
+| Missed | No answer entered for a completed round | Exclude |
+
+A clear departure counts even if the insect subsequently leaves the frame. Exclude a disturbed or uncertain observation before choosing a movement class. When more than one action occurs, prioritize travel, then turning, then antennae. A walk that speeds up counts once. Give the onset of the first traveling step.
+
+The optional time is relative to the beginning of Watch. The observer may choose one of three one-second bands or place the playhead on a visible event. The app never treats a button press time as reaction time. Camera frame rate, clock drift and decoding limit precision. These times cannot resolve a physiological reflex.
+
+### Muted review and interpretation
+
+1. Start an independent camera a few seconds before the test. Use a fixed reference point, steady illumination and a view of the feet. Leave the insect in its usual setting. Keep the test phone out of frame and record the full three minutes, including the quiet parts.
+2. Save the live session code, notes and recording. A different observer can open the same protocol and score the local video muted. A separate player also works. The optional timing tool examines the recording's audio track for a five-pulse pattern at each assigned frequency. It makes no movement decisions.
+3. Automatic alignment needs a matching pattern for at least 6 of 8 V2 groups or 5 of 6 V1 groups. It rejects conflicting matches and estimates other starts between nearby matches, using 15-second steps at the ends. After review, round details label these estimates. If decoding fails or timing looks wrong, enter the first Watch time manually. Manual windows use exact 15-second intervals and can drift in edited videos. Exclude borderline starts.
+4. Record starts divided by scored rounds separately for each frequency and for quiet. A comparison with zero scored rounds is unavailable. Also report exclusions by reason, turns, antenna motion and approximate onset. Inspect disagreement between live and muted scores for the same code. Treat them as two observations of one test.
+5. Prefer the independent muted score for the primary comparison when the view is clear. Keep all original live scores. A missing view leaves that round unverified. Do not replace an unclear video score with a positive live score. Keep different environments and incomplete sessions separate.
+
+**How we decide what to try next.** A fully scored condition contains just four rounds. One start changes its rate by 25 percentage points. Repeated rounds can involve the same animal, and a first presentation could differ from later ones. Check whether the same frequency shows more starts than quiet across independent sessions, including clear muted reviews, before treating it as a lead. If the direction changes or quiet is similar, retain that result. If most rounds are obstructed, first improve framing and repeat this protocol. Avoid selecting a winning frequency from one unusually active clip. Even a repeatable difference in walking would leave direction, repellency and mortality untested.
+
+---
+
+## V1 · Original protocol
 
 **Question** — During a three-second observation window, does a resting cockroach begin walking more often with five brief sound pulses than during silence?
 
 A sensory study of American cockroaches motivated the choice of frequency. It measured a response of an organ in the leg. A visible walking response in another species or under household conditions remains an open question. [Shaw, Journal of Experimental Biology, 1994](https://pubmed.ncbi.nlm.nih.gov/9317246/).
 
-## Fixed baseline
+### Fixed baseline
 
 | Parameter | Protocol v1 |
 | --- | --- |
@@ -21,7 +89,7 @@ A sensory study of American cockroaches motivated the choice of frequency. It me
 
 The signal is synthesized locally. The browser can resample it for the device. Digital level and browser sample rate do not measure sound pressure at the insect. Avoid headphones, use low volume and stop if uncomfortable. No sound is scheduled during quiet rounds.
 
-## Scoring rules
+### Scoring rules
 
 Choose one naturally resting individual before the window. Do not capture or disturb it. Keep light, viewing position, speaker placement and volume as constant as practical. Observe each quiet window in the same way as a tone window.
 
@@ -31,7 +99,7 @@ Choose one naturally resting individual before the window. Do not capture or dis
 
 The movement rate in each condition is the number of Moved scores divided by Moved plus Still scores. A condition with no scorable rounds has no rate. Unreached rounds are excluded from stopped sessions. Keep incomplete sessions separate from finished ones.
 
-## Interpretation
+### Interpretation
 
 This is a descriptive pilot. Repeated observations may involve the same animal. Fixed ordering, time trends, phone vibration, other movement, differences between rooms and knowing when the tone is playing can affect the observations. A muted review can reduce observer bias. A review of the same video is a second score of the original session, never a new exposure.
 

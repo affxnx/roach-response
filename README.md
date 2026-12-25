@@ -1,30 +1,36 @@
 # Roach Response
 
-[Open the app](https://affxnx.github.io/roach-response/) · [Read the baseline protocol](PROTOCOL.md)
+[Open V2 on your phone](https://affxnx.github.io/roach-response/v2.html) · [Field protocol and research](PROTOCOL.md) · [Offline HTML](https://github.com/affxnx/roach-response/releases/download/v2.0.0/Roach-Response.html)
 
-A three-minute observation tool for comparing the onset of walking in a resting cockroach during sound and quiet intervals. It runs on a phone and keeps a local record for later comparison. This experiment measures movement only. It does not establish a pest control effect.
+Compare the onset of walking during two audible frequencies and quiet in a three-minute observation. The app plays the signal, times each window and keeps the scores in your browser. Walking alone cannot establish a pest control effect.
 
-![The Roach Response start screen with a three-minute test and muted video scoring](preview.png)
+![The Roach Response start screen with a three-minute frequency study and muted video scoring](preview.png)
 
 ## Run a session
 
-1. Open [Roach Response](https://affxnx.github.io/roach-response/) in your phone browser. In **Guide → History and offline use**, check for **Offline copy ready** before going offline. You can add the site to your home screen from the browser menu.
-2. Choose a resting cockroach you can already see. Leave it in place. Keep the lighting and phone position steady. Disconnect headphones and Bluetooth. Use the phone speaker at low volume.
-3. Tap **Start 3-minute test**. Keep the screen on and the page in front. The app ends a live session if the page becomes hidden.
-4. In each round, follow **Find → Watch → Score**. Tap **Moved**, **Still** or **Skip**. Silence is intentional. Play only this app.
-5. Optionally record your phone model, approximate distance, speaker volume setting and anything unusual in the notes. **Copy results** prepares a text summary including notes. **History → Download rounds as CSV** exports the observations without notes.
+1. Open **V2 · Frequency study**. Keep the speaker low, disconnect headphones and Bluetooth, and place the phone on a stable support separate from the observation surface. Use a resting individual already in view. Leave it in place.
+2. If recording, start a separate camera a few seconds early. Frame the insect against a fixed reference and hold the shot steady. Avoid talking, tapping or moving the light during the test.
+3. Tap **Start 3-minute test**. Keep the page in front and the display on. The session ends if hidden. Each block of three rounds includes 1,800 Hz, 3,000 Hz and quiet, in a shuffled order.
+4. **Find** one resting insect for 3 seconds. **Watch** that same insect for 3 seconds. Use the next 9 seconds to **Score** what you saw during Watch. Only Walk and Run count as starts. Turns and antenna movement have their own scores. Exclude uncertain observations. See [the field rules](PROTOCOL.md#how-to-score-one-round).
+5. Copy the session code. Record the device, volume setting, distance, surface and any disturbances in Notes. Save the text with **Copy results** or download the structured CSV from **History**.
 
-If a separately recorded video is available, choose **Score a muted video**. Align the video with the start of the three-minute timer and watch each displayed window with sound muted. This is a manual review. The app does not record or analyze video.
+## Review the video independently
 
-## Comparing versions
+Give another observer the recording and the code. Open **Score a muted video**, choose the saved session or type its code and load the video. **Find timing from recorded pulses** works locally with supported recordings up to 150 MiB. It checks the audio pattern against the schedule. If the timing is unclear, enter the first Watch time manually. A recording starting two seconds before the live timer has its first Watch at five seconds.
 
-The first release uses **protocol v1**. Software releases and experimental protocols have separate version numbers. Each saved session records the protocol, actual round assignments, status and observations. Historical scores use the stored assignments. See [the protocol and change criteria](PROTOCOL.md) before changing any experimental variable.
+Replay each window at normal or half speed. Check the preceding seconds. You can drag the playhead to an event and use its approximate time after choosing a behavior. Watching a muted recording in a separate player also works. The app never scores movement automatically.
+
+The review hides the schedule and live answers during scoring. Opening both records under the same code in one browser shows agreement on jointly scored rounds and pairs the latest completed counterpart. Two scores of the same test represent a single exposure. For separate browsers, compare the exported session codes and round numbers.
+
+The original protocol remains in the home screen selector as **V1 · Original test**. It uses the fixed 1,800 Hz schedule, requires no review code and retains the original Moved, Still and Skip definitions. [The original release](https://github.com/affxnx/roach-response/releases/tag/v1.0.0) is archived.
 
 ## Storage and privacy
 
-There is no sign-in, analytics service, application backend or automatic submission to GitHub. GitHub Pages serves the site files. The app neither requests camera or microphone access nor transmits observations. It stores up to 50 sessions in the current browser's local site storage. Closing a private window, clearing site data or browser eviction can erase that history. Other devices and the standalone file have separate storage. Use the in-app deletion control to remove an individual saved session.
+The public site serves static files. The app has no application backend, sign-in or analytics. It neither requests camera or microphone access nor uploads a file, observation or session code. Local video access ends when the review closes. Audio matching decodes the recording in browser memory. For large or unsupported files, use a separate muted player.
 
-A CSV contains a UTC session timestamp, protocol version, live or video mode, completion status, browser sample rate when available, round number, condition and score. Notes are included only in the text summary you choose to copy or share. Treat exported files and summaries as personal data.
+The app keeps the last 50 sessions per protocol in this browser. Private browsing, clearing site data and browser eviction can erase the history. Other devices and the standalone file have separate storage. In **Guide → History and offline use**, check for **Offline copy ready** before going offline. The site can be added to a phone’s home screen.
+
+CSV exports retain the original first eight fields and add the session code, frequency, inclusion, walking outcome, behavior, optional onset, window time and timing source. Quiet uses 0 in the frequency column. For live tests, times refer to the timer. For reviews, they refer to the recording. Notes appear in the text summary only. Keep exported data private.
 
 ## Run locally
 
@@ -46,10 +52,12 @@ The offline file is created at `dist/Roach-Response.html`. Open it in a browser 
 ## Project map
 
 - [Protocol and signal](docs/protocol.js) covers the waveform, schedule, scoring, reports and export.
+- [V2 study](docs/study.js) handles randomization, V2 scheduling, scoring and export.
+- [Timing matcher](docs/align.js) estimates observation windows from the recorded pulse pattern.
 - [Session controller](docs/app.js) handles live timing, manual review, history and sharing.
 - [Interface](docs/index.html) and [styles](docs/style.css) support mobile and desktop use.
 - [Service worker](docs/sw.js) caches static files under the project scope.
-- [Tests](tests/protocol.test.js) check timing, waveform characteristics, scoring and export.
+- [Tests](tests/) check timing, waveform characteristics, scoring and export.
 
 GitHub Pages serves `main` from `/docs`. For each app release, update both the package version and the cache version in `docs/sw.js`. Close older tabs after deployment to allow the new worker to take over. Keep protocol v1 reproducible even when the interface changes.
 

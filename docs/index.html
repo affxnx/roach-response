@@ -11,6 +11,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./protocol.js"></script>
+  <script defer src="./study.js"></script>
+  <script defer src="./align.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -32,15 +34,20 @@
       <section id="test" class="home">
         <div class="art"><img src="./specimen.svg" alt="" width="540" height="480"></div>
         <div class="intro">
-          <div class="version">Protocol v1</div>
+          <div class="version">
+            <select id="protocol" aria-label="Experiment protocol">
+              <option value="v2">V2 · Frequency study</option>
+              <option value="v1">V1 · Original test</option>
+            </select>
+          </div>
           <h1 tabindex="-1">Movement test</h1>
-          <p class="lead">Does a resting cockroach start walking more often during a sound than during silence?</p>
+          <p class="lead">Does a resting cockroach start walking more often at either frequency than in silence?</p>
           <ul class="specs" role="list">
             <li><svg class="icon" aria-hidden="true"><use href="#icon-Clock"/></svg>3 minutes</li>
             <li><svg class="icon" aria-hidden="true"><use href="#icon-QueueList"/></svg>12 rounds</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#icon-SpeakerWave"/></svg>1,800 Hz</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-SpeakerWave"/></svg><span id="signals">1.8 &amp; 3 kHz</span></li>
           </ul>
-          <p class="advice">Watch one resting roach. Keep the phone still and use its speaker at low volume. Disconnect headphones and Bluetooth.</p>
+          <p class="advice">Keep the phone still and its speaker low. Disconnect headphones and Bluetooth. If filming, start the camera first.</p>
           <div class="stack">
             <button type="button" class="primary" id="start"><svg class="icon" aria-hidden="true"><use href="#icon-Play"/></svg><span>Start 3-minute test</span></button>
             <button type="button" id="manual"><svg class="icon" aria-hidden="true"><use href="#icon-VideoCamera"/></svg>Score a muted video</button>
@@ -49,12 +56,44 @@
         </div>
       </section>
 
+      <section id="setup" class="narrow" hidden>
+        <a class="back" href="#test">← Back to test</a>
+        <h1 tabindex="-1">Score a muted video</h1>
+        <p class="lead" id="setup-info"></p>
+        <div id="link-session">
+          <label for="session-code">Session code</label>
+          <input type="text" id="session-code" maxlength="10" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="e.g. 2314-5YKMP">
+          <select id="recent" aria-label="Choose a saved live test" hidden></select>
+          <p class="small">Use the code from the live result. Round assignments and live answers stay hidden while you score.</p>
+        </div>
+        <label for="recording">Recording <span>· optional</span></label>
+        <input type="file" accept="video/*" id="recording">
+        <p class="small">Choose a local video for muted replay or use a separate player. The file stays on this device.</p>
+        <label for="offset">First Watch starts at <span>· seconds into the video</span></label>
+        <input type="number" min="0" max="86400" step="0.001" value="3" inputmode="decimal" id="offset">
+        <p id="sync-note" class="small" role="status">Add 3 seconds to the point where the test timer starts.</p>
+        <div class="stack">
+          <button id="sync" hidden>Find timing from recorded pulses</button>
+          <button class="primary" id="review">Start muted review</button>
+        </div>
+        <p class="error" role="alert" id="review-error"></p>
+      </section>
+
       <section id="session" class="narrow" hidden>
         <div class="line">
           <strong id="round"></strong>
           <span id="left"></span>
         </div>
         <div id="track" aria-hidden="true"></div>
+        <div id="player" hidden>
+          <video id="movie" playsinline muted preload="metadata" disablepictureinpicture></video>
+          <div class="line">
+            <button id="play">Play</button>
+            <button id="slow" aria-pressed="false">½ speed</button>
+            <output id="moment"></output>
+          </div>
+          <input type="range" id="scrub" aria-label="Seconds relative to Watch" min="-3" max="3" step="0.01" value="-3">
+        </div>
         <div class="stage">
           <div id="dial" aria-hidden="true"><span id="countdown"></span></div>
           <div id="interval" hidden></div>
@@ -68,9 +107,15 @@
           <button type="button" data-code="S"><svg class="icon" aria-hidden="true"><use href="#icon-Pause"/></svg>Still</button>
           <button type="button" data-code="-"><svg class="icon" aria-hidden="true"><use href="#icon-Forward"/></svg>Skip</button>
         </div>
+        <div id="timing" hidden>
+          <span id="lag-label">When did it start? · optional</span>
+          <div id="lags" role="group" aria-label="Onset during Watch"></div>
+          <button id="mark-time" hidden>Use playhead time</button>
+        </div>
         <p id="status" class="small" role="status"></p>
         <div class="controls">
           <button type="button" class="plain" id="prev" hidden><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Previous round</button>
+          <button type="button" class="primary" id="next" hidden>Next round</button>
           <button type="button" class="plain" id="end"><svg class="icon" aria-hidden="true"><use href="#icon-Stop"/></svg><span>Stop test</span></button>
         </div>
       </section>
@@ -79,8 +124,12 @@
         <a class="back" id="return" href="#test"><svg class="icon" aria-hidden="true"><use href="#icon-ArrowLeft"/></svg>Back to test</a>
         <h1 id="outcome" tabindex="-1"></h1>
         <p id="details" class="small"></p>
+        <div id="pairing" hidden><strong id="code"></strong><button id="copy-code">Copy code</button></div>
         <div id="comparison"></div>
         <p id="finding"></p>
+        <p id="agreement" hidden></p>
+        <details id="by-round"><summary>Round details</summary><div id="round-list"></div></details>
+        <button id="again" hidden>Review this session on video</button>
         <label for="notes">Notes <span>(optional)</span></label>
         <textarea name="notes" id="notes" maxlength="500" rows="2" placeholder="Distance, volume or anything unusual…"></textarea>
         <p id="storage" class="small" role="status"></p>
@@ -114,25 +163,34 @@
         <h1 tabindex="-1">Field guide</h1>
         <p class="lead">One phone, one observer and a clear view of a resting cockroach.</p>
         <div class="steps">
-          <p><strong>Find · 3 seconds</strong>Choose one resting roach in its usual surroundings. Keep the lighting steady. Leave it where you found it.</p>
-          <p><strong>Watch · 3 seconds</strong>Look for the start of walking, even in silence. Keep your hands still until the buttons light up.</p>
-          <p><strong>Score · 9 seconds</strong>Tap Moved if it started walking or Still if it stayed put. Antenna motion alone counts as Still. Skip if it was already moving, left your view or you are unsure.</p>
+          <p><strong>Find · 3 seconds</strong>Pick one visible, resting roach before Watch begins. Keep it in frame. If it is already walking, choose Moving before.</p>
+          <p><strong>Watch · 3 seconds</strong>Follow that same insect through the whole window, including silence. Keep hands still. Look for its first step, turn or antenna movement.</p>
+          <p><strong>Score · 9 seconds</strong>Tap one answer. Walk and Run count as starts. Add the time band if you saw when it began. You can change your answer until the next round.</p>
         </div>
-        <details><summary>Speaker and screen setup</summary>
-          <p>Rest your phone on a dry, stable surface. Disconnect headphones and Bluetooth. Keep the speaker at low volume and stop if uncomfortable. Play only the app. Keep the screen on for three minutes. Hiding the page ends the live test.</p>
+        <details><summary>Speaker and camera setup</summary>
+          <p>Leave the insect where it is. Rest the phone on a dry, separate support. Disconnect headphones and Bluetooth. Keep the speaker low and stop if uncomfortable. Keep the screen on. Hiding the page ends a live test.</p>
+          <p>Start filming a few seconds early. Frame the feet and a fixed reference point in steady light. Hold the camera still or use a stand. Avoid talking, moving shadows, tapping near the insect and drafts. Record the phone distance, volume setting and surface in Notes.</p>
           <button type="button" id="probe">Check sample rate silently</button>
           <p class="small" id="rate" role="status"></p>
         </details>
-        <details><summary>Why use sound and silence?</summary>
-          <p>Each pair of rounds has one tone and one quiet window. Silence estimates how often walking starts on its own. Tone rounds contain five short 1,800 Hz pulses.</p>
-          <p>A <a href="https://pubmed.ncbi.nlm.nih.gov/9317246/" rel="noreferrer" target="_blank">study of American cockroaches</a> found that a sensory organ in their legs responds to sound. Other species may respond differently. The test measures walking only. A still insect may be alive.</p>
-          <p>Compare the movement rates after excluding skips. Repeated sightings may involve the same individual, and live observers can hear the tone. A difference in one session can happen by chance.</p>
+        <details><summary>Which answer should I tap?</summary>
+          <p><strong>Walk or Run</strong> means a new step that moves the body forward, backward or sideways. Use Run for a rapid dash. Both count equally. A clear start still counts if the insect then leaves the frame.</p>
+          <p><strong>Turn only</strong> means the body pivots in place. <strong>Antennae</strong> means only the antennae moved. <strong>Still</strong> means you saw no movement. If several occur, choose travel over a turn, then a turn over antennae. Mark the start of the chosen behavior.</p>
+          <p>Use <strong>Moving before</strong> for travel already underway, <strong>Lost view</strong> for a blocked or missing target, <strong>Disturbed</strong> for a bump, draft or lighting change and <strong>Unsure</strong> for ambiguity. These and missed rounds are excluded. Use these options even if you heard a tone.</p>
+          <p>For the original V1 protocol choose Moved for new walking, Still for no walking and Skip if the start is unclear, the insect was moving or you lost sight of it.</p>
         </details>
-        <details><summary>Scoring a muted video</summary>
-          <p>If you already have a recording of this test, align 0:00 with the start of the timer, before the first tone. Mute the recording. Use Score a muted video to step through each observation window. Play the video separately. No file is uploaded.</p>
+        <details><summary>Why two frequencies and silence?</summary>
+          <p>V2 shuffles one 1,800 Hz round, one 3,000 Hz round and one quiet round in each block of three. Each tone uses five short pulses. V1 uses the original fixed order with 1,800 Hz and quiet.</p>
+          <p>A <a href="https://doi.org/10.1242/jeb.193.1.13" rel="noreferrer" target="_blank">study of American cockroaches</a> found sensitive leg receptors near 1,800 Hz and measured tiny leg movements in experiments using 3,000 Hz. A sensory response may happen without walking. Other species may differ.</p>
+          <p>Silence estimates how often a resting insect starts walking on its own. Each frequency gets just four rounds. Repeated observations of one animal are related. The person watching live can hear the tones.</p>
+        </details>
+        <details><summary>How to score a recording</summary>
+          <p>Give a second observer just the video and session code. On the same protocol, select Score a muted video. Load the file and try Find timing. If needed, enter the first Watch time from the recording. A clip starting with the test timer has Watch at 3 seconds.</p>
+          <p>Replay includes up to three seconds before Watch. Drag the playhead to the first visible step to mark its approximate time. After scoring, Round details labels matched and estimated times. If the start or resting baseline is missing, choose Unsure. You can also watch separately with sound muted and follow the displayed intervals.</p>
+          <p>When both scores are saved in this browser under the same code, compare them in the results. They describe one exposure. Never add the live and review counts together.</p>
         </details>
         <details><summary>History and offline use</summary>
-          <p>Your last 50 scored or skipped sessions and notes stay in this browser. Clearing site data removes them. Copy a result to keep a separate record. The app requests no camera or microphone access.</p>
+          <p>Your last 50 sessions per protocol and notes stay in this browser. Clearing site data removes them. Copy a result to keep a separate record. The app requests no camera or microphone access.</p>
           <p id="offline-tip">After the app finishes caching, you can reopen it offline in this browser. On Android, use your browser’s Add to Home screen option for quick access.</p>
           <p id="offline" class="small" role="status"></p>
         </details>

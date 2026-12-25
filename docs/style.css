@@ -127,7 +127,7 @@ footer .icon { color: var(--muted); }
 #comparison .line:not(:first-child) { margin-top: 16px; }
 .scale { height: 8px; background: var(--line); border-radius: 8px; overflow: hidden; margin: 8px 0; }
 .scale div { height: 100%; background: var(--mint); }
-#comparison .scale:nth-of-type(4) div { background: var(--dim); }
+#comparison .quiet div { background: var(--dim); }
 label { display: block; margin: 20px 0 8px; }
 label span { color: var(--muted); font-weight: 400; }
 textarea { padding: 12px; width: 100%; display: block; resize: vertical; background: var(--panel); }
@@ -217,4 +217,96 @@ details > :not(summary) { margin-bottom: 16px; }
   #phase { font-size: 1.5rem; }
   #status { min-height: auto; margin-block: 8px 0; }
   #answers button { min-height: 50px; flex-direction: row; gap: 8px; }
+}
+
+/* V2 keeps the same scoring targets in place through all three phases. */
+select, input { color:var(--ink); background:var(--panel); font:inherit; padding:10px 12px; border-radius:10px; border:1px solid var(--border); min-height:48px; width:100%; min-width:0; }
+input:focus-visible, select:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+#protocol { background:var(--bg); color:var(--mint); border:0; width:auto; padding-left:0; cursor:pointer; }
+.version { margin-block:-6px 8px; }
+#setup { padding-top:12px; }
+#setup h1 { margin-top:12px; }
+#setup .small, #recent { margin-top:8px; }
+#setup .stack { margin-top:24px; }
+#session.modern { padding-block:20px; }
+.modern .stage { padding:22px 0 16px; }
+.modern #dial { height:116px; width:116px; margin-bottom:16px; }
+.modern #countdown { font-size:2.35rem; }
+.modern #answers { gap:8px; }
+.modern #answers button { padding:4px; min-height:56px; line-height:1.17; font-size:.9375rem; }
+.modern #answers button:nth-last-child(-n+3):enabled:not([aria-pressed=true]) { color:var(--dim); border-style:dashed; }
+.modern #status { margin-block:8px 0; min-height:1.5em; }
+#timing { margin-top:10px; text-align:center; }
+#lag-label { font-size:.875rem; color:var(--dim); }
+#lags { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px; }
+#lags button, #mark-time, #player button { font-size:.875rem; padding:4px 8px; min-height:48px; }
+#mark-time { width:100%; margin-top:8px; }
+#pairing { margin-top:16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#code { color:var(--mint); font-size:1.2rem; letter-spacing:.06em; }
+#again, #agreement, #by-round { margin-top:16px; }
+#agreement { padding-left:12px; border-left:2px solid var(--mint); }
+#round-list .line { padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; font-size:.9rem; }
+#round-list .small { flex-basis:100%; }
+#movie { display:block; background:black; border-radius:12px; width:100%; max-height:38svh; margin-block:12px 8px; }
+#player .line { gap:6px; }
+#moment { color:var(--mint); font-size:.875rem; margin-left:auto; }
+#scrub { display:block; padding:0; margin:0; min-height:36px; accent-color:var(--mint); cursor:pointer; }
+#session.reviewing .stage { padding-block:12px; }
+.reviewing #interval { font-size:1.55rem; margin-bottom:8px; }
+.with-movie .stage p, .with-movie #phase { display:none; }
+#session.with-movie #interval { margin:0; font-size:1.15rem; }
+#session.with-movie .stage { padding-block:0 12px; }
+.reviewing .controls { flex-wrap:wrap; margin-top:12px; gap:6px; }
+.reviewing #prev { font-size:0; gap:0; min-width:48px; }
+.reviewing #end { padding-inline:4px; }
+.reviewing button.primary:disabled { border-color:var(--line); background:var(--panel); color:var(--muted); }
+@media (min-width:900px) {
+  #session.with-movie { max-width:1050px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:0 28px; align-items:center; }
+  .with-movie > .line, .with-movie #track { grid-column:1/-1; }
+  .with-movie #player { grid-column:1; grid-row:3/9; }
+  #session.with-movie .stage { margin-top:24px; }
+  #movie { max-height:60svh; }
+  .reviewing #prev { font-size:.875rem; gap:4px; }
+}
+@media (max-width:599px) {
+  .version { margin-block:-8px 0; }
+  .home { padding-top:6px; }
+  .art img { height:clamp(120px,23svh,200px); }
+  .modern #answers button { font-size:.875rem; }
+}
+@media (max-height:820px) {
+  #session.modern { padding-block:12px; }
+  .modern .stage { padding-block:14px 10px; }
+  .modern .stage p { min-height:2.7em; font-size:.94rem; margin-top:6px; }
+  .modern #dial { height:90px; width:90px; margin-bottom:10px; }
+  .modern #answers button { min-height:50px; }
+  .modern #track { margin-top:10px; }
+}
+@media (max-height:700px) {
+  .modern:not(.reviewing) .stage { display:flex; text-align:left; align-items:center; justify-content:flex-start; gap:14px; min-height:124px; }
+  .modern #dial { margin:0; width:72px; height:72px; flex-shrink:0; }
+  .modern #countdown { font-size:1.8rem; }
+  .modern #phase { font-size:1.25rem; }
+  .modern .stage p { font-size:.875rem; line-height:1.35; }
+  .modern #track { margin-top:8px; }
+}
+@media (max-height:475px) and (orientation:landscape) {
+  #session.modern { padding-block:5px; }
+  .modern:not(.reviewing) .stage { min-height:75px; padding:6px 0; justify-content:center; }
+  .modern:not(.reviewing) #hint, .modern:not(.reviewing) #status, .modern:not(.reviewing) #lag-label { display:none; }
+  .modern #dial { width:58px; height:58px; }
+  .modern #timing { margin-top:4px; }
+  .modern #answers { gap:4px; }
+  .modern #answers button { min-height:46px; }
+}
+
+body[data-page="session"] main { align-content:start; padding-top:clamp(0px, (100svh - 750px)/2, 90px); }
+.modern:not(.reviewing) .stage > div:last-child { min-width:0; }
+@media (min-height:701px) {
+  .modern:not(.reviewing) .stage > div:last-child { min-height:88px; }
+}
+@media (max-width:345px) {
+  .intro .lead { margin-top:8px; }
+  .advice { margin-bottom:14px; }
+  .specs { margin-block:14px; }
 }
